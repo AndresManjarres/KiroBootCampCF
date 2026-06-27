@@ -1,69 +1,439 @@
- *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+/* ── Variables ──────────────────────────────────────────── */
+:root {
+  --color-bg:        #0d0d0d;
+  --color-surface:   #111111;
+  --color-surface2:  #1a1a1a;
+  --color-border:    #2a2a2a;
+  --color-primary:   #a855f7;
+  --color-primary-h: #bf7fff;
+  --color-text:      #e0e0e0;
+  --color-muted:     #555555;
+  --color-error:     #f87171;
+  --color-done:      #374151;
+  --radius:          10px;
+  --transition:      0.2s ease;
+}
 
-    body {
-      background: #0d0d0d;
-      color: #e0e0e0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      gap: 20px;
-    }
+/* ── Reset ──────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    h1 {
-      font-size: 1.4rem;
-      font-weight: 300;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: #888;
-    }
+/* ── Base ───────────────────────────────────────────────── */
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px 80px;
+}
 
-    #hud {
-      display: flex;
-      gap: 40px;
-      font-size: 0.85rem;
-      color: #555;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
+/* ── Contenedor ─────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 
-    #hud span {
-      color: #e0e0e0;
-      font-weight: 600;
-    }
+/* ── Header ─────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-    #hud .level-up {
-      color: #fbbf24;
-      animation: flash 0.4s ease-out;
-    }
+h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-primary);
+}
 
-    @keyframes flash {
-      0%   { color: #fbbf24; }
-      100% { color: #e0e0e0; }
-    }
+.contador {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
 
-    #board {
-      border: 1px solid #1e1e1e;
-      background: #111;
-      display: block;
-      image-rendering: pixelated;
-    }
+/* ── Formulario ─────────────────────────────────────────── */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-    #message {
-      font-size: 0.8rem;
-      color: #444;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      height: 1.2em;
-      transition: color 0.3s;
-    }
+form {
+  display: flex;
+  gap: 8px;
+}
 
-    #message.active {
-      color: #6ee7b7;
-    }
+input[type="text"] {
+  flex: 1;
+  background: var(--color-surface2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+input[type="text"]::placeholder {
+  color: var(--color-muted);
+}
+
+input[type="text"]:focus {
+  border-color: var(--color-primary);
+}
+
+button[type="submit"] {
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  transition: background var(--transition), transform var(--transition);
+}
+
+button[type="submit"]:hover {
+  background: var(--color-primary-h);
+}
+
+button[type="submit"]:active {
+  transform: scale(0.97);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 0.8rem;
+  min-height: 1.1em;
+  padding-left: 4px;
+}
+
+/* ── Filtros ────────────────────────────────────────────── */
+.filtros {
+  display: flex;
+  gap: 8px;
+}
+
+.filtro {
+  background: var(--color-surface2);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  padding: 5px 14px;
+  text-transform: uppercase;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.filtro:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}
+
+.filtro.activo {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ── Lista ──────────────────────────────────────────────── */
+ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarea {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  transition: border-color var(--transition), opacity var(--transition);
+  animation: slideIn 0.18s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.tarea:hover {
+  border-color: #333;
+}
+
+/* Checkbox personalizado */
+.tarea input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border: 2px solid var(--color-muted);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+  position: relative;
+}
+
+.tarea input[type="checkbox"]:checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.tarea input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.tarea label {
+  flex: 1;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  transition: color var(--transition);
+  word-break: break-word;
+}
+
+.tarea.completada label {
+  color: var(--color-done);
+  text-decoration: line-through;
+}
+
+.btn-eliminar {
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 5px;
+  transition: color var(--transition);
+  opacity: 0;
+  transition: opacity var(--transition), color var(--transition);
+}
+
+.tarea:hover .btn-eliminar {
+  opacity: 1;
+}
+
+.btn-eliminar:hover {
+  color: var(--color-error);
+}
+
+/* ── Lista vacía ────────────────────────────────────────── */
+.lista-vacia {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  padding: 16px 0;
+  text-align: center;
+}
+
+/* ── Footer ─────────────────────────────────────────────── */
+.acciones-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  padding: 6px 14px;
+  text-transform: uppercase;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* ── Focus visible global ───────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Separador de secciones ─────────────────────────────── */
+.separador {
+  width: 100%;
+  max-width: 560px;
+  height: 1px;
+  background: var(--color-border);
+  margin: 16px auto 0;
+}
+
+/* ── Sección contacto ───────────────────────────────────── */
+.contacto-seccion {
+  padding-bottom: 60px;
+}
+
+.contacto-instrucciones {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+
+.contacto-instrucciones abbr,
+label abbr {
+  text-decoration: none;
+  color: var(--color-primary);
+  font-weight: 700;
+  cursor: help;
+}
+
+/* ── Campos del formulario de contacto ──────────────────── */
+.contacto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-grupo label {
+  font-size: 0.88rem;
+  color: var(--color-text);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.campo-grupo input[type="text"],
+.campo-grupo input[type="email"],
+.campo-grupo select,
+.campo-grupo textarea {
+  background: var(--color-surface2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color var(--transition);
+  width: 100%;
+}
+
+.campo-grupo input[type="text"]:focus,
+.campo-grupo input[type="email"]:focus,
+.campo-grupo select:focus,
+.campo-grupo textarea:focus {
+  border-color: var(--color-primary);
+}
+
+/* Estado inválido (marcado por JS) */
+.campo-grupo input[aria-invalid="true"],
+.campo-grupo textarea[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.campo-grupo select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23555' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.campo-grupo textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.campo-hint {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  padding-left: 2px;
+}
+
+.campo-error {
+  min-height: 1.1em;
+  padding-left: 2px;
+}
+
+/* ── Botones del formulario de contacto ─────────────────── */
+.contacto-acciones {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.contacto-acciones button[type="submit"] {
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 22px;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.contacto-acciones button[type="submit"]:hover {
+  background: var(--color-primary-h);
+}
+
+.contacto-acciones button[type="submit"]:active {
+  transform: scale(0.97);
+}
+
+/* ── Confirmación de envío ───────────────────────────────── */
+.contacto-confirmacion {
+  align-items: center;
+  background: #0d2818;
+  border: 1px solid #166534;
+  border-radius: var(--radius);
+  color: #86efac;
+  display: flex;
+  font-size: 0.95rem;
+  gap: 12px;
+  padding: 14px 18px;
+  animation: slideIn 0.2s ease-out;
+}
+
+.contacto-confirmacion [aria-hidden] {
+  font-size: 1.2rem;
+}

@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "name": "JS Quality Check on Save",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["**/*.js"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Revisa el archivo recién guardado buscando funciones sin JSDoc y console.log olvidados. Reporta con formato: línea, problema y sugerencia."
+  },
+  "workspaceFolderName": "KiroGame",
+  "shortName": "js-quality-check"
+}

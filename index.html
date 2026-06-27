@@ -3,28 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="main.js"></script>
-  <title>Snake</title>
-
-   
+  <title>Lista de Tareas</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <h1>Snake</h1>
+  <main class="container">
+    <header>
+      <h1>Lista de Tareas</h1>
+      <p id="contador" class="contador">0 tareas pendientes</p>
+    </header>
 
-  <div id="hud">
-    score <span id="score">0</span>
-    &nbsp;&nbsp;|&nbsp;&nbsp;
-    best <span id="best">0</span>
-    &nbsp;&nbsp;|&nbsp;&nbsp;
-    speed <span id="speed">1</span>
-  </div>
+    <section class="formulario">
+      <form id="formTarea" autocomplete="off">
+        <input
+          type="text"
+          id="inputTarea"
+          placeholder="Nueva tarea..."
+          maxlength="120"
+          aria-label="Nueva tarea"
+        />
+        <button type="submit" aria-label="Agregar tarea">Agregar</button>
+      </form>
+      <p id="mensajeError" class="error" role="alert" aria-live="polite"></p>
+    </section>
 
-  <canvas id="board"></canvas>
+    <section class="filtros" aria-label="Filtros">
+      <button class="filtro activo" data-filtro="todas">Todas</button>
+      <button class="filtro" data-filtro="pendientes">Pendientes</button>
+      <button class="filtro" data-filtro="completadas">Completadas</button>
+    </section>
 
-  <div id="message" class="active">Press any arrow to start</div>
+    <section aria-label="Tareas">
+      <ul id="listaTareas" role="list"></ul>
+      <p id="listaVacia" class="lista-vacia" hidden>No hay tareas aquí.</p>
+    </section>
 
-  
+    <footer class="acciones-footer">
+      <button id="btnLimpiar" class="btn-ghost">Limpiar completadas</button>
+    </footer>
+  </main>
+
+  <!-- ── Separador ───────────────────────────────────────── -->
+  <div class="separador" role="separator" aria-hidden="true"></div>
+
+  <!-- ── Formulario de contacto ──────────────────────────── -->
+  <section class="container contacto-seccion" aria-labelledby="contacto-titulo">
+    <header>
+      <h2 id="contacto-titulo">Contacto</h2>
+      <p class="contador">¿Tienes alguna sugerencia o problema?</p>
+    </header>
+
+    <form
+      id="formContacto"
+      class="contacto-form"
+      novalidate
+      aria-describedby="contacto-instrucciones"
+    >
+      <p id="contacto-instrucciones" class="contacto-instrucciones">
+        Todos los campos marcados con <abbr title="requerido">*</abbr> son obligatorios.
+      </p>
+
+      <!-- Nombre -->
+      <div class="campo-grupo">
+        <label for="contactoNombre">
+          Nombre <abbr title="requerido" aria-label="requerido">*</abbr>
+        </label>
+        <input
+          type="text"
+          id="contactoNombre"
+          name="nombre"
+          autocomplete="name"
+          maxlength="80"
+          required
+          aria-required="true"
+          aria-describedby="contactoNombre-error"
+        />
+        <p id="contactoNombre-error" class="error campo-error" role="alert" aria-live="polite"></p>
+      </div>
+
+      <!-- Email -->
+      <div class="campo-grupo">
+        <label for="contactoEmail">
+          Correo electrónico <abbr title="requerido" aria-label="requerido">*</abbr>
+        </label>
+        <input
+          type="email"
+          id="contactoEmail"
+          name="email"
+          autocomplete="email"
+          maxlength="120"
+          required
+          aria-required="true"
+          aria-describedby="contactoEmail-error"
+        />
+        <p id="contactoEmail-error" class="error campo-error" role="alert" aria-live="polite"></p>
+      </div>
+
+      <!-- Asunto -->
+      <div class="campo-grupo">
+        <label for="contactoAsunto">Asunto</label>
+        <select id="contactoAsunto" name="asunto" aria-describedby="contactoAsunto-hint">
+          <option value="">Selecciona una opción</option>
+          <option value="sugerencia">Sugerencia</option>
+          <option value="error">Reportar un error</option>
+          <option value="otro">Otro</option>
+        </select>
+        <p id="contactoAsunto-hint" class="campo-hint">Opcional, nos ayuda a responder mejor.</p>
+      </div>
+
+      <!-- Mensaje -->
+      <div class="campo-grupo">
+        <label for="contactoMensaje">
+          Mensaje <abbr title="requerido" aria-label="requerido">*</abbr>
+        </label>
+        <textarea
+          id="contactoMensaje"
+          name="mensaje"
+          rows="4"
+          maxlength="500"
+          required
+          aria-required="true"
+          aria-describedby="contactoMensaje-error contactoMensaje-contador"
+        ></textarea>
+        <p id="contactoMensaje-contador" class="campo-hint" aria-live="polite">
+          <span id="mensajeContador">0</span>/500 caracteres
+        </p>
+        <p id="contactoMensaje-error" class="error campo-error" role="alert" aria-live="polite"></p>
+      </div>
+
+      <div class="contacto-acciones">
+        <button type="submit">Enviar mensaje</button>
+        <button type="reset" class="btn-ghost" id="btnResetContacto">Limpiar</button>
+      </div>
+    </form>
+
+    <!-- Confirmación accesible post-envío -->
+    <div
+      id="contactoConfirmacion"
+      class="contacto-confirmacion"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      hidden
+    >
+      <span aria-hidden="true">✓</span>
+      <p>Mensaje enviado correctamente. ¡Gracias por tu comentario!</p>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
 </body>
 </html>
