@@ -1,21 +1,39 @@
 // ── Estado ──────────────────────────────────────────────────────────────────
 
-/** @type {Array<{id: number, texto: string, completada: boolean}>} */
+/**
+ * @typedef {Object} Tarea
+ * @property {number}      id         - Identificador único (Date.now()).
+ * @property {string}      texto      - Descripción de la tarea.
+ * @property {boolean}     completada - Estado de completado.
+ * @property {string|null} categoria  - Categoría: 'trabajo'|'personal'|'urgente'|null.
+ */
+
+/** @type {Array<Tarea>} */
 let tareas = [];
 
 /** @type {'todas'|'pendientes'|'completadas'} */
 let filtroActivo = 'todas';
 
+/** @type {'todas'|'trabajo'|'personal'|'urgente'} */
+let filtroCategoriaActivo = 'todas';
+
+/** @type {'oscuro'|'claro'} */
+let temaActivo = 'oscuro';
+
 // ── Elementos del DOM ────────────────────────────────────────────────────────
 
-const formTarea     = document.getElementById('formTarea');
-const inputTarea    = document.getElementById('inputTarea');
-const listaTareas   = document.getElementById('listaTareas');
-const mensajeError  = document.getElementById('mensajeError');
-const contadorEl    = document.getElementById('contador');
-const listaVaciaEl  = document.getElementById('listaVacia');
-const btnLimpiar    = document.getElementById('btnLimpiar');
-const botonesF      = document.querySelectorAll('.filtro');
+const formTarea      = document.getElementById('formTarea');
+const inputTarea     = document.getElementById('inputTarea');
+const selectCategoria = document.getElementById('selectCategoria');
+const listaTareas    = document.getElementById('listaTareas');
+const mensajeError   = document.getElementById('mensajeError');
+const contadorEl     = document.getElementById('contador');
+const listaVaciaEl   = document.getElementById('listaVacia');
+const btnLimpiar     = document.getElementById('btnLimpiar');
+const btnTema        = document.getElementById('btnTema');
+const btnExportar    = document.getElementById('btnExportar');
+const botonesFiltro        = document.querySelectorAll('.filtro');
+const botonesFiltroCategoria = document.querySelectorAll('.filtro-cat');
 
 // ── Persistencia ─────────────────────────────────────────────────────────────
 
@@ -24,7 +42,21 @@ const botonesF      = document.querySelectorAll('.filtro');
  * @returns {void}
  */
 function guardarTareas() {
-  localStorage.setItem('todo_tareas', JSON.stringify(tareas));
+  try {
+    localStorage.setItem('todo_tareas', JSON.stringify(tareas));
+  } catch (errorGuardado) {
+    mostrarError('Error: no se pudieron guardar las tareas. Almacenamiento no disponible.');
+  }
+}
+
+/**
+ * Normaliza un array de tareas asegurando que todas tengan la propiedad `categoria`.
+ * Las tareas sin esa propiedad (datos antiguos) reciben `categoria: null`.
+ * @param {Array<Object>} arr - Array de objetos tarea sin normalizar.
+ * @returns {Array<Tarea>} Array de tareas con `categoria` garantizada.
+ */
+function normalizarTareas(arr) {
+  return arr.map(t => ({ categoria: null, ...t }));
 }
 
 /**
@@ -35,9 +67,58 @@ function cargarTareas() {
   try {
     const datos = localStorage.getItem('todo_tareas');
     tareas = datos ? JSON.parse(datos) : [];
+    tareas = normalizarTareas(tareas);
   } catch (e) {
     tareas = [];
     mostrarError('Error: no se pudieron recuperar las tareas guardadas.');
+  }
+}
+
+// ── Tema ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Carga la preferencia de tema almacenada en localStorage y la aplica al
+ * documento. Si el valor almacenado es `'claro'`, añade la clase `.tema-claro`
+ * a `document.documentElement` y actualiza `temaActivo`. Si no existe ningún
+ * valor o el valor no es reconocido, aplica el tema oscuro por defecto sin
+ * mostrar ningún error.
+ * @returns {void}
+ */
+function cargarTema() {
+  const temaGuardado = localStorage.getItem('todo_tema');
+
+  if (temaGuardado === 'claro') {
+    document.documentElement.classList.add('tema-claro');
+    temaActivo = 'claro';
+  } else {
+    document.documentElement.classList.remove('tema-claro');
+    temaActivo = 'oscuro';
+  }
+}
+
+/**
+ * Alterna entre el tema oscuro y el tema claro.
+ * Añade o quita la clase `.tema-claro` en `document.documentElement`,
+ * actualiza la variable `temaActivo`, persiste la preferencia en localStorage
+ * bajo la clave `todo_tema` y actualiza el `aria-label` del botón `#btnTema`
+ * para reflejar la acción disponible al usuario.
+ * Si localStorage no está disponible al intentar persistir, muestra un error
+ * mediante `mostrarError()` sin interrumpir el cambio visual ya aplicado.
+ * @returns {void}
+ */
+function toggleTema() {
+  const esTemaClaro = document.documentElement.classList.toggle('tema-claro');
+  temaActivo = esTemaClaro ? 'claro' : 'oscuro';
+
+  btnTema.setAttribute(
+    'aria-label',
+    esTemaClaro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'
+  );
+
+  try {
+    localStorage.setItem('todo_tema', temaActivo);
+  } catch (errorTema) {
+    mostrarError('Error: no se pudo guardar la preferencia de tema.');
   }
 }
 
@@ -53,6 +134,8 @@ function generarId() {
 
 /**
  * Agrega una nueva tarea a la lista.
+ * Lee el valor de `selectCategoria` para asignar la categoría; si no se
+ * selecciona ninguna opción, el campo `categoria` se almacena como `null`.
  * @param {string} texto - Texto de la tarea a agregar.
  * @returns {void}
  */
@@ -75,6 +158,7 @@ function agregarTarea(texto) {
     id: generarId(),
     texto: textoLimpio,
     completada: false,
+    categoria: selectCategoria.value || null,
   };
 
   tareas.unshift(nuevaTarea);
@@ -127,7 +211,7 @@ function limpiarCompletadas() {
 function cambiarFiltro(filtro) {
   filtroActivo = filtro;
 
-  botonesF.forEach(btn => {
+  botonesFiltro.forEach(btn => {
     btn.classList.toggle('activo', btn.dataset.filtro === filtro);
   });
 
@@ -135,18 +219,39 @@ function cambiarFiltro(filtro) {
 }
 
 /**
- * Devuelve las tareas filtradas según el filtro activo.
- * @returns {Array<{id: number, texto: string, completada: boolean}>}
+ * Cambia el filtro de categoría activo y vuelve a renderizar la lista.
+ * Aplica la clase `.activo` al botón correspondiente y la elimina del resto.
+ * @param {'todas'|'trabajo'|'personal'|'urgente'} categoria - Nombre de la categoría.
+ * @returns {void}
+ */
+function cambiarFiltroCategoria(categoria) {
+  filtroCategoriaActivo = categoria;
+
+  botonesFiltroCategoria.forEach(btn => {
+    btn.classList.toggle('activo', btn.dataset.categoria === categoria);
+  });
+
+  renderizar();
+}
+
+/**
+ * Devuelve las tareas filtradas según el filtro de estado activo y el filtro
+ * de categoría activo. Ambos filtros se aplican en un único recorrido del array,
+ * devolviendo la intersección de los dos criterios.
+ * @returns {Array<Tarea>} Array de tareas que satisfacen ambos filtros simultáneamente.
  */
 function obtenerTareasFiltradas() {
-  switch (filtroActivo) {
-    case 'pendientes':
-      return tareas.filter(t => !t.completada);
-    case 'completadas':
-      return tareas.filter(t => t.completada);
-    default:
-      return tareas;
-  }
+  let resultado = tareas;
+
+  // Filtro de estado (lógica existente)
+  if (filtroActivo === 'pendientes')  resultado = resultado.filter(t => !t.completada);
+  if (filtroActivo === 'completadas') resultado = resultado.filter(t =>  t.completada);
+
+  // Filtro de categoría (nuevo)
+  if (filtroCategoriaActivo !== 'todas')
+    resultado = resultado.filter(t => t.categoria === filtroCategoriaActivo);
+
+  return resultado;
 }
 
 // ── Renderizado ───────────────────────────────────────────────────────────────
@@ -164,7 +269,10 @@ function actualizarContador() {
 
 /**
  * Crea el elemento HTML para una tarea individual.
- * @param {{id: number, texto: string, completada: boolean}} tarea - Objeto tarea.
+ * Estructura del elemento generado:
+ * [checkbox] [label texto] [badge categoría?] [btn-eliminar]
+ * El badge solo se inserta cuando `tarea.categoria` es no nulo.
+ * @param {Tarea} tarea - Objeto tarea con id, texto, completada y categoria.
  * @returns {HTMLLIElement} Elemento de lista listo para insertar.
  */
 function crearElementoTarea(tarea) {
@@ -192,6 +300,14 @@ function crearElementoTarea(tarea) {
 
   li.appendChild(checkbox);
   li.appendChild(label);
+
+  if (tarea.categoria) {
+    const badge = document.createElement('span');
+    badge.classList.add('badge', `badge-${tarea.categoria}`);
+    badge.textContent = tarea.categoria;
+    li.appendChild(badge);
+  }
+
   li.appendChild(btnEliminar);
 
   return li;
@@ -237,24 +353,72 @@ function limpiarError() {
   mensajeError.textContent = '';
 }
 
+// ── Exportación ──────────────────────────────────────────────────────────────
+
+/**
+ * Exporta el array de tareas actual como un archivo JSON descargable.
+ *
+ * Serializa `tareas` con indentación de 2 espacios, crea un `Blob` de tipo
+ * `application/json`, genera una URL temporal con `URL.createObjectURL` y
+ * dispara la descarga programáticamente mediante un `<a>` temporal con el
+ * atributo `download="tareas.json"`. Una vez completada la descarga, intenta
+ * revocar la URL temporal; si la revocación falla, registra el fallo en
+ * `console.warn` sin interrumpir la UI.
+ *
+ * Cualquier otro error durante el proceso (creación del Blob, generación de la
+ * URL, etc.) es capturado y mostrado al usuario mediante `mostrarError()`.
+ *
+ * @returns {void}
+ */
+function exportarJSON() {
+  try {
+    const json = JSON.stringify(tareas, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+
+    const enlace = document.createElement('a');
+    enlace.href     = url;
+    enlace.download = 'tareas.json';
+    enlace.click();
+
+    try {
+      URL.revokeObjectURL(url);
+    } catch (errorRevocacion) {
+      console.warn('No se pudo revocar la URL temporal del archivo exportado.', errorRevocacion);
+    }
+  } catch (error) {
+    mostrarError('Error: no se pudo generar el archivo de exportación.');
+  }
+}
+
 // ── Eventos ───────────────────────────────────────────────────────────────────
 
 formTarea.addEventListener('submit', e => {
   e.preventDefault();
   agregarTarea(inputTarea.value);
   inputTarea.value = '';
+  selectCategoria.value = '';
   inputTarea.focus();
 });
 
 btnLimpiar.addEventListener('click', limpiarCompletadas);
 
-botonesF.forEach(btn => {
+btnTema.addEventListener('click', toggleTema);
+
+btnExportar.addEventListener('click', exportarJSON);
+
+botonesFiltro.forEach(btn => {
   btn.addEventListener('click', () => cambiarFiltro(btn.dataset.filtro));
+});
+
+botonesFiltroCategoria.forEach(btn => {
+  btn.addEventListener('click', () => cambiarFiltroCategoria(btn.dataset.categoria));
 });
 
 // ── Inicialización ────────────────────────────────────────────────────────────
 
 cargarTareas();
+cargarTema();
 renderizar();
 
 // ── Formulario de contacto ────────────────────────────────────────────────────
@@ -413,3 +577,9 @@ formContacto.addEventListener('submit', e => {
 
   mostrarConfirmacion();
 });
+
+// ── Exportaciones (solo entorno Node/Vitest, no afecta al navegador) ──────────
+
+if (typeof module !== 'undefined') {
+  module.exports = { crearElementoTarea, obtenerTareasFiltradas, exportarJSON, toggleTema, cargarTema, normalizarTareas };
+}

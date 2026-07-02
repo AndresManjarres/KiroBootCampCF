@@ -12,6 +12,7 @@
     <header>
       <h1>Lista de Tareas</h1>
       <p id="contador" class="contador">0 tareas pendientes</p>
+      <button id="btnTema" class="btn-tema" aria-label="Cambiar a modo claro">🌙</button>
     </header>
 
     <section class="formulario">
@@ -23,15 +24,28 @@
           maxlength="120"
           aria-label="Nueva tarea"
         />
+        <select id="selectCategoria" aria-label="Categoría de la tarea">
+          <option value="">Sin categoría</option>
+          <option value="trabajo">Trabajo</option>
+          <option value="personal">Personal</option>
+          <option value="urgente">Urgente</option>
+        </select>
         <button type="submit" aria-label="Agregar tarea">Agregar</button>
       </form>
-      <p id="mensajeError" class="error" role="alert" aria-live="polite"></p>
+      <p id="mensajeError" class="error" role="alert" aria-live="assertive"></p>
     </section>
 
     <section class="filtros" aria-label="Filtros">
       <button class="filtro activo" data-filtro="todas">Todas</button>
       <button class="filtro" data-filtro="pendientes">Pendientes</button>
       <button class="filtro" data-filtro="completadas">Completadas</button>
+    </section>
+
+    <section class="filtros filtros-categoria" aria-label="Filtros por categoría">
+      <button class="filtro-cat activo" data-categoria="todas">Todas</button>
+      <button class="filtro-cat" data-categoria="trabajo">Trabajo</button>
+      <button class="filtro-cat" data-categoria="personal">Personal</button>
+      <button class="filtro-cat" data-categoria="urgente">Urgente</button>
     </section>
 
     <section aria-label="Tareas">
@@ -41,6 +55,7 @@
 
     <footer class="acciones-footer">
       <button id="btnLimpiar" class="btn-ghost">Limpiar completadas</button>
+      <button id="btnExportar" class="btn-ghost">Exportar JSON</button>
     </footer>
   </main>
 
